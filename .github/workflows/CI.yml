@@ -1,0 +1,28 @@
+name: CI BUILD
+
+on:
+  push:
+    branches: [ origin ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    if: contains(github.event.head_commit.message, 'ci skip') == false
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: nuget/setup-nuget@v1
+      - uses: microsoft/setup-msbuild@v1.3.1
+       
+      - name: NuGet restore
+        run: nuget restore BinaryDifference.sln
+    
+      - name: Build
+        run: msbuild BinaryDifference.sln -p:Configuration=Release -m
+     
+      - name: Publish net7
+        uses: actions/upload-artifact@v2
+        with:
+          name: BinaryDifference
+          path: |
+            bin/Release/net7.0-windows/*.exe
