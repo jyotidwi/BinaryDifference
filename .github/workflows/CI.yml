@@ -24,5 +24,4 @@ jobs:
         uses: actions/upload-artifact@v2
         with:
           name: BinaryDifference
-          path: |
-            bin/Release/net7.0-windows/*.exe
+          path: Bin/Release/net7.0-windows/*.exe
