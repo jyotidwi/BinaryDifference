@@ -1,0 +1,42 @@
+name: .NET
+
+on:
+  push:
+    branches: [ "re" ]
+
+jobs:
+  build: 
+    name: Building on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest]
+        #dotnet: [ '7.0.x' ]
+        configuration: [Release]
+        SolutionName: [BinaryDifference.sln]
+       
+    steps:
+    # Clone to Github Workspace with depth 0
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+    
+    # Add  MSBuild to the PATH: https://github.com/microsoft/setup-msbuild
+      - name: Setup MSBuild.exe
+        uses: microsoft/setup-msbuild@v1.3.1
+       
+    # Build the application Solution
+      - name: Build the application 
+        run: msbuild.exe $env:SolutionName  /p:Configuration=$env:Configuration 
+        env:
+           SolutionName: ${{ matrix.SolutionName }}
+           Configuration: ${{ matrix.configuration }}
+        
+    # Upload artifacts
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+           name: BinaryDifference.zip
+           path: |
+               BinaryDifference\bin\Release\BinaryDifference.exe
